@@ -15,6 +15,15 @@ pub struct BookingRequest {
     pub service_id: i32,
 }
 
+#[derive(Serialize, Clone, sqlx::FromRow)]
+pub struct Product {
+    pub id: i32,
+    pub name: String,
+    pub description:String,
+    pub price: f64,
+    pub stock: i32,
+}
+
 // 1. Fetch Services from Postgres
 #[tauri::command]
 async fn get_services(state: State<'_, PgPool>) -> Result<Vec<Service>, String> {
@@ -58,6 +67,39 @@ async fn book_appointment(
     ))
 }
 
+#[tauri::command]
+async fn get_products(state: State<'_, PgPool>) -> Result<Vec<Product>, String> {
+    let products = sqlx::query_as::<_, Product>("SELECT id, name, description, price::float8 as price, stock FROM products")
+        .fetch_all(&*state)
+        .await
+        .map_err(|e| e.to_string())?;
+    
+    Ok(products)
+}
+
+#[tauri::command]
+async fn buy_product(state: State<'_, PgPool>, product_id: i32) -> Result<String, String> {
+    // 1. Check stock
+    let product = sqlx::query_as::<_, Product>("SELECT id, name, description, price::float8 as price, stock FROM products WHERE id = $1")
+        .bind(product_id)
+        .fetch_one(&*state)
+        .await
+        .map_err(|_| "Product not found.".to_string())?;
+
+    if product.stock <= 0 {
+        return Err(format!("Sorry, {} is out of stock.", product.name));
+    }
+
+    // 2. Reduce stock
+    sqlx::query("UPDATE products SET stock = stock - 1 WHERE id = $1")
+        .bind(product_id)
+        .execute(&*state)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(format!("Successfully purchased {} for ${:.2}!", product.name, product.price))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -81,6 +123,12 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![get_services, book_appointment])
+        .invoke_handler(tauri::generate_handler![
+            get_services,
+            book_appointment,
+            get_products,
+            buy_product
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

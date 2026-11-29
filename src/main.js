@@ -67,3 +67,54 @@ document.getElementById('booking-form').addEventListener('submit', async (e) => 
 
 // Initialize on load
 window.addEventListener('DOMContentLoaded', loadServices);
+
+// 3. Fetch Products and Render
+async function loadProducts() {
+  try {
+    const products = await invoke('get_products');
+    console.log("Data received from Rust:", products); // Add this line!
+    const grid = document.getElementById('products-list');
+
+    products.forEach(product => {
+      const card = document.createElement('div');
+      card.className = 'service-card product-card'; // Reusing service-card style
+      card.innerHTML = `
+        <h3>${product.name}</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">${product.description}</p>
+        <div class="price">$${product.price.toFixed(2)}</div>
+        <p style="font-size: 0.8rem; margin-top: 5px;">In stock: ${product.stock}</p>
+        <button class="buy-btn" data-id="${product.id}" ${product.stock === 0 ? 'disabled' : ''}>
+          ${product.stock === 0 ? 'Out of Stock' : 'Buy Now'}
+        </button>
+      `;
+      grid.appendChild(card);
+    });
+
+    // Add click listeners to buy buttons
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const id = parseInt(e.target.dataset.id);
+        e.target.textContent = "Processing...";
+        e.target.disabled = true;
+        
+        try {
+          const response = await invoke('buy_product', { productId: id });
+          alert(response); // Simple alert for now
+          window.location.reload(); // Refresh to update stock numbers
+        } catch (error) {
+          alert(error);
+          e.target.textContent = "Buy Now";
+          e.target.disabled = false;
+        }
+      });
+    });
+
+  } catch (error) {
+    console.error("Failed to load products:", error);
+  }
+}
+
+// Initialize products on load
+window.addEventListener('DOMContentLoaded', () => {
+    loadProducts();
+});

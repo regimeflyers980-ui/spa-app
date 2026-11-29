@@ -191,3 +191,14 @@ button:disabled {
 }
 
 .hidden { display: none; }
+
+.product-card button {
+  padding: 8px 15px;
+  font-size: 14px;
+  margin-top: 15px;
+  background-color: var(--accent-gold);
+}
+
+.product-card button:hover {
+  background-color: #b3956e;
+}
