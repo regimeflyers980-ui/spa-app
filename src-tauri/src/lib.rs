@@ -1,11 +1,10 @@
 use serde::{Deserialize, Serialize};
-use std::sync::Mutex;
-use tauri::State;
+use sqlx::{postgres::PgPoolOptions, PgPool};
+use tauri::{Manager, State};
 
-// 1. Define the data structures
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Clone, sqlx::FromRow)]
 pub struct Service {
-    pub id: u32,
+    pub id: i32,
     pub name: String,
     pub price: f64,
 }
@@ -13,69 +12,73 @@ pub struct Service {
 #[derive(Deserialize)]
 pub struct BookingRequest {
     pub customer_name: String,
-    pub service_id: u32,
+    pub service_id: i32,
 }
 
-// 2. Create an in-memory database for now (we'll swap this for PostgreSQL later)
-pub struct AppState {
-    pub services: Mutex<Vec<Service>>,
-    pub bookings: Mutex<Vec<String>>,
-}
-
-// 3. Define a Tauri Command: Fetch Services
+// 1. Fetch Services from Postgres
 #[tauri::command]
-fn get_services(state: State<'_, AppState>) -> Vec<Service> {
-    let services = state.services.lock().unwrap();
-    services.clone()
+async fn get_services(state: State<'_, PgPool>) -> Result<Vec<Service>, String> {
+    let services = sqlx::query_as::<_, Service>("SELECT id, name, price::float8 as price FROM services")
+        .fetch_all(&*state)
+        .await
+        .map_err(|e| e.to_string())?;
+    
+    Ok(services)
 }
 
-// 4. Define a Tauri Command: Book an Appointment
+// 2. Book Appointment in Postgres
 #[tauri::command]
-fn book_appointment(
-    state: State<'_, AppState>,
+async fn book_appointment(
+    state: State<'_, PgPool>,
     customer_name: String,
-    service_id: u32,
+    service_id: i32,
 ) -> Result<String, String> {
-    // Validation logic
     if customer_name.trim().is_empty() {
         return Err("Customer name cannot be empty.".into());
     }
 
-    let services = state.services.lock().unwrap();
-    
-    // Find the service
-    if let Some(service) = services.iter().find(|s| s.id == service_id) {
-        let confirmation = format!(
-            "Success! {} is booked for a {} (${:.2}).",
-            customer_name, service.name, service.price
-        );
-        
-        // Save to our mock database
-        let mut bookings = state.bookings.lock().unwrap();
-        bookings.push(confirmation.clone());
-        
-        Ok(confirmation)
-    } else {
-        Err("Service not found.".into())
-    }
+    // Fetch the service name for the confirmation message
+    let service = sqlx::query_as::<_, Service>("SELECT id, name, price::float8 as price FROM services WHERE id = $1")
+        .bind(service_id)
+        .fetch_one(&*state)
+        .await
+        .map_err(|_| "Service not found.".to_string())?;
+
+    // Insert the booking
+    sqlx::query("INSERT INTO bookings (customer_name, service_id) VALUES ($1, $2)")
+        .bind(&customer_name)
+        .bind(service_id)
+        .execute(&*state)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(format!(
+        "Success! {} is booked for a {} (${:.2}).",
+        customer_name, service.name, service.price
+    ))
 }
 
-// 5. Boot up the app
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Initialize our mock database with some spa services
-    let initial_services = vec![
-        Service { id: 1, name: "Full Body Massage".into(), price: 60.00 },
-        Service { id: 2, name: "Manicure".into(), price: 25.00 },
-        Service { id: 3, name: "Pedicure".into(), price: 35.00 },
-        Service { id: 4, name: "Facial Treatment".into(), price: 50.00 },
-    ];
-
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .manage(AppState {
-            services: Mutex::new(initial_services),
-            bookings: Mutex::new(vec![]),
+        .setup(|app| {
+            // Load the .env file
+            dotenvy::dotenv().ok();
+            let db_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set in .env");
+
+            // Initialize the database connection pool
+            let pool = tauri::async_runtime::block_on(async {
+                PgPoolOptions::new()
+                    .max_connections(5)
+                    .connect(&db_url)
+                    .await
+                    .expect("Failed to connect to Postgres")
+            });
+
+            // Manage the pool state
+            app.manage(pool);
+            Ok(())
         })
         .invoke_handler(tauri::generate_handler![get_services, book_appointment])
         .run(tauri::generate_context!())
