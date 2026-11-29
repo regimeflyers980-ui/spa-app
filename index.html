@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spa & Beauty App</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Serenity Spa & Beauty</h1>
+        <p>Relax, rejuvenate, and glow.</p>
+      </header>
+
+      <main>
+        <section class="services-section">
+          <h2>Our Services</h2>
+          <div id="services-list" class="grid">
+            <!-- Services will be injected here by JS -->
+          </div>
+        </section>
+
+        <section class="booking-section">
+          <h2>Book an Appointment</h2>
+          <form id="booking-form">
+            <div class="form-group">
+              <label for="customer-name">Your Name:</label>
+              <input type="text" id="customer-name" required placeholder="Jane Doe" />
+            </div>
+            
+            <div class="form-group">
+              <label for="service-select">Select Service:</label>
+              <select id="service-select" required>
+                <option value="">-- Choose a service --</option>
+                <!-- Options will be injected here by JS -->
+              </select>
+            </div>
+
+            <button type="submit" id="book-btn">Confirm Booking</button>
+          </form>
+          <div id="status-message" class="status hidden"></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

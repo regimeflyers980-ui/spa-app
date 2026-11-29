@@ -1,0 +1,193 @@
+/* Import elegant fonts for a luxury spa feel */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  /* Base Neutrals & Earth Tones */
+  --bg-main: #FAF8F5;       /* Warm Ivory */
+  --bg-card: #FFFFFF;       /* Crisp White */
+  --border-soft: #E8E4D9;   /* Soft Beige Border */
+  
+  /* Calming Blues & Greens */
+  --primary: #8F9E8B;       /* Sage Green */
+  --primary-hover: #788675; /* Darker Sage */
+  --focus-ring: #A3B5C2;    /* Dusty Blue */
+  
+  /* Soft Accents */
+  --accent-gold: #C5A880;   /* Muted Gold */
+  --accent-blush: #E8D5D5;  /* Blush Pink for errors/success */
+  
+  /* Text */
+  --text-main: #4A4742;     /* Deep Taupe */
+  --text-muted: #7D7A73;    /* Lighter Taupe */
+}
+
+body {
+  font-family: 'Inter', sans-serif; /* Clean, modern body text */
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  margin: 0;
+  padding: 30px 20px;
+  display: flex;
+  justify-content: center;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 800px;
+  width: 100%;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+/* Elegant Serif font for headers */
+h1, h2 {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--primary);
+  margin-top: 0;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+header p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+h2 {
+  font-size: 2rem;
+  border-bottom: 2px solid var(--border-soft);
+  padding-bottom: 10px;
+  margin-bottom: 25px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 50px;
+}
+
+.service-card {
+  background: var(--bg-card);
+  padding: 30px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(74, 71, 66, 0.04); /* Soft, tinted shadow */
+  text-align: center;
+  border: 1px solid var(--border-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(74, 71, 66, 0.08);
+}
+
+.service-card h3 { 
+  margin: 0 0 10px 0; 
+  color: var(--text-main); 
+  font-weight: 600;
+}
+
+.service-card .price { 
+  color: var(--accent-gold); /* Muted Gold */
+  font-weight: 600; 
+  font-size: 1.3rem; 
+}
+
+.booking-section {
+  background: var(--bg-card);
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(74, 71, 66, 0.05);
+  border: 1px solid var(--border-soft);
+}
+
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+label { 
+  margin-bottom: 8px; 
+  font-weight: 500; 
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+input, select {
+  padding: 12px 15px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-main); /* Slight tint to distinguish from card */
+  color: var(--text-main);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px rgba(163, 181, 194, 0.2); /* Dusty Blue focus ring */
+}
+
+button {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.3s, transform 0.1s;
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+}
+
+button:hover { 
+  background-color: var(--primary-hover); 
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  background-color: var(--border-soft);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* Softened status messages */
+.status {
+  margin-top: 25px;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.status.success { 
+  background-color: #EAF0EA; /* Very light sage */
+  color: #5C6E59; 
+  border: 1px solid #D2DECF;
+}
+
+.status.error { 
+  background-color: #F9EEEE; /* Very light blush */
+  color: #9C5D5D; 
+  border: 1px solid var(--accent-blush);
+}
+
+.hidden { display: none; }
