@@ -100,6 +100,29 @@ async fn buy_product(state: State<'_, PgPool>, product_id: i32) -> Result<String
     Ok(format!("Successfully purchased {} for ${:.2}!", product.name, product.price))
 }
 
+#[derive(Serialize, Clone, sqlx::FromRow)]
+pub struct AdminBooking {
+    pub id: i32,
+    pub customer_name: String,
+    pub service_name: String,
+    pub created_at: String,
+}
+
+#[tauri::command]
+async fn get_all_bookings(state: State<'_, PgPool>) -> Result<Vec<AdminBooking>, String> {
+    let bookings = sqlx::query_as::<_, AdminBooking>(
+        "SELECT b.id, b.customer_name, s.name as service_name, b.created_at::text 
+         FROM bookings b 
+         JOIN services s ON b.service_id = s.id 
+         ORDER BY b.created_at DESC"
+    )
+    .fetch_all(&*state)
+    .await
+    .map_err(|e| e.to_string())?;
+    
+    Ok(bookings)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -127,7 +150,8 @@ pub fn run() {
             get_services,
             book_appointment,
             get_products,
-            buy_product
+            buy_product,
+            get_all_bookings
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

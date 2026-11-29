@@ -118,3 +118,52 @@ async function loadProducts() {
 window.addEventListener('DOMContentLoaded', () => {
     loadProducts();
 });
+
+// 4. Admin Dashboard Logic
+const toggleBtn = document.getElementById('toggle-admin-btn');
+const customerView = document.getElementById('customer-view');
+const adminView = document.getElementById('admin-view');
+
+toggleBtn.addEventListener('click', async () => {
+    if (adminView.classList.contains('hidden')) {
+        // Switch to Admin View
+        customerView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        toggleBtn.textContent = "Switch to Customer View";
+        toggleBtn.style.backgroundColor = "var(--primary)";
+        
+        // Fetch bookings
+        try {
+            const bookings = await invoke('get_all_bookings');
+            const tbody = document.getElementById('admin-bookings-list');
+            tbody.innerHTML = ''; // Clear old data
+            
+            if (bookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="padding: 10px;">No bookings yet.</td></tr>';
+                return;
+            }
+
+            bookings.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = "1px solid var(--border-soft)";
+                // Format the date nicely
+                const date = new Date(b.created_at).toLocaleString();
+                tr.innerHTML = `
+                    <td style="padding: 10px;">#${b.id}</td>
+                    <td style="padding: 10px; font-weight: 600;">${b.customer_name}</td>
+                    <td style="padding: 10px;">${b.service_name}</td>
+                    <td style="padding: 10px; color: var(--text-muted); font-size: 0.9em;">${date}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (error) {
+            console.error("Failed to load admin bookings:", error);
+        }
+    } else {
+        // Switch back to Customer View
+        adminView.classList.add('hidden');
+        customerView.classList.remove('hidden');
+        toggleBtn.textContent = "Switch to Admin View";
+        toggleBtn.style.backgroundColor = "var(--text-muted)";
+    }
+});

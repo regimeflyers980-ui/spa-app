@@ -11,9 +11,10 @@
       <header>
         <h1>Serenity Spa & Beauty</h1>
         <p>Relax, rejuvenate, and glow.</p>
+        <button id="toggle-admin-btn" style="width: auto; padding: 10px; background-color: var(--text-muted); margin-top: 15px;">Switch to Admin View</button>
       </header>
 
-      <main>
+      <main id="customer-view">
         <section class="services-section">
           <h2>Our Services</h2>
           <div id="services-list" class="grid">
@@ -49,6 +50,25 @@
           <div id="status-message" class="status hidden"></div>
         </section>
       </main>
+
+      <section id="admin-view" class="hidden">
+        <h2>Admin Dashboard: Upcoming Bookings</h2>
+        <div class="booking-section" style="overflow-x: auto;">
+          <table style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 2px solid var(--border-soft);">
+                <th style="padding: 10px;">ID</th>
+                <th style="padding: 10px;">Customer</th>
+                <th style="padding: 10px;">Service</th>
+                <th style="padding: 10px;">Date</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-list">
+              <!-- Bookings injected here -->
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
