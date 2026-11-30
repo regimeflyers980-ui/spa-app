@@ -36,11 +36,14 @@ jobs:
 
       - name: Install Android SDK Packages
         run: |
-          # The ubuntu-latest runner has sdkmanager available. We use it to
-          # install the specific components needed by Tauri, avoiding the
-          # problematic 'tools' package.
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager --install "platform-tools" "platforms;android-35" "ndk;27.0.12077973" "build-tools;35.0.0"
+          # Use the absolute path to sdkmanager to avoid PATH issues.
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          
+          # Accept licenses non-interactively
+          yes | $SDKMANAGER --licenses > /dev/null
+          
+          # Install required SDK components and NDK
+          $SDKMANAGER --install "platform-tools" "platforms;android-35" "ndk;27.0.12077973" "build-tools;35.0.0"
 
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2.0.0" --locked
@@ -81,8 +84,8 @@ jobs:
         env:
           CI: true 
         run: |
-          # IMPORTANT: Set NDK_HOME as required by Tauri for Android builds
-          export NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973
+          # Tauri explicitly requires NDK_HOME to be set for Android builds.
+          export NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
           cargo tauri android build --apk
 
       - name: Upload APK Artifact
