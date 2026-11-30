@@ -33,3 +33,6 @@ src-tauri/gen/
 
 # Environment variables (CRITICAL: Never commit this!)
 .env
+*.jks
+*.b64
+keystore.properties

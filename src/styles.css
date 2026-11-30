@@ -3,26 +3,37 @@
 
 :root {
   /* Base Neutrals & Earth Tones */
-  --bg-main: #FAF8F5;       /* Warm Ivory */
-  --bg-card: #FFFFFF;       /* Crisp White */
-  --border-soft: #E8E4D9;   /* Soft Beige Border */
-  
+  --bg-main: #FAF8F5;
+  /* Warm Ivory */
+  --bg-card: #FFFFFF;
+  /* Crisp White */
+  --border-soft: #E8E4D9;
+  /* Soft Beige Border */
+
   /* Calming Blues & Greens */
-  --primary: #8F9E8B;       /* Sage Green */
-  --primary-hover: #788675; /* Darker Sage */
-  --focus-ring: #A3B5C2;    /* Dusty Blue */
-  
+  --primary: #8F9E8B;
+  /* Sage Green */
+  --primary-hover: #788675;
+  /* Darker Sage */
+  --focus-ring: #A3B5C2;
+  /* Dusty Blue */
+
   /* Soft Accents */
-  --accent-gold: #C5A880;   /* Muted Gold */
-  --accent-blush: #E8D5D5;  /* Blush Pink for errors/success */
-  
+  --accent-gold: #C5A880;
+  /* Muted Gold */
+  --accent-blush: #E8D5D5;
+  /* Blush Pink for errors/success */
+
   /* Text */
-  --text-main: #4A4742;     /* Deep Taupe */
-  --text-muted: #7D7A73;    /* Lighter Taupe */
+  --text-main: #4A4742;
+  /* Deep Taupe */
+  --text-muted: #7D7A73;
+  /* Lighter Taupe */
 }
 
 body {
-  font-family: 'Inter', sans-serif; /* Clean, modern body text */
+  font-family: 'Inter', sans-serif;
+  /* Clean, modern body text */
   background-color: var(--bg-main);
   color: var(--text-main);
   margin: 0;
@@ -43,7 +54,8 @@ header {
 }
 
 /* Elegant Serif font for headers */
-h1, h2 {
+h1,
+h2 {
   font-family: 'Cormorant Garamond', serif;
   color: var(--primary);
   margin-top: 0;
@@ -79,7 +91,8 @@ h2 {
   background: var(--bg-card);
   padding: 30px 20px;
   border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(74, 71, 66, 0.04); /* Soft, tinted shadow */
+  box-shadow: 0 4px 15px rgba(74, 71, 66, 0.04);
+  /* Soft, tinted shadow */
   text-align: center;
   border: 1px solid var(--border-soft);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -90,16 +103,17 @@ h2 {
   box-shadow: 0 8px 20px rgba(74, 71, 66, 0.08);
 }
 
-.service-card h3 { 
-  margin: 0 0 10px 0; 
-  color: var(--text-main); 
+.service-card h3 {
+  margin: 0 0 10px 0;
+  color: var(--text-main);
   font-weight: 600;
 }
 
-.service-card .price { 
-  color: var(--accent-gold); /* Muted Gold */
-  font-weight: 600; 
-  font-size: 1.3rem; 
+.service-card .price {
+  color: var(--accent-gold);
+  /* Muted Gold */
+  font-weight: 600;
+  font-size: 1.3rem;
 }
 
 .booking-section {
@@ -116,28 +130,32 @@ h2 {
   flex-direction: column;
 }
 
-label { 
-  margin-bottom: 8px; 
-  font-weight: 500; 
+label {
+  margin-bottom: 8px;
+  font-weight: 500;
   color: var(--text-main);
   font-size: 0.95rem;
 }
 
-input, select {
+input,
+select {
   padding: 12px 15px;
   border: 1px solid var(--border-soft);
   border-radius: 8px;
   font-size: 16px;
   font-family: 'Inter', sans-serif;
-  background-color: var(--bg-main); /* Slight tint to distinguish from card */
+  background-color: var(--bg-main);
+  /* Slight tint to distinguish from card */
   color: var(--text-main);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
   outline: none;
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px rgba(163, 181, 194, 0.2); /* Dusty Blue focus ring */
+  box-shadow: 0 0 0 3px rgba(163, 181, 194, 0.2);
+  /* Dusty Blue focus ring */
 }
 
 button {
@@ -155,8 +173,8 @@ button {
   margin-top: 10px;
 }
 
-button:hover { 
-  background-color: var(--primary-hover); 
+button:hover {
+  background-color: var(--primary-hover);
 }
 
 button:active {
@@ -178,19 +196,23 @@ button:disabled {
   font-weight: 500;
 }
 
-.status.success { 
-  background-color: #EAF0EA; /* Very light sage */
-  color: #5C6E59; 
+.status.success {
+  background-color: #EAF0EA;
+  /* Very light sage */
+  color: #5C6E59;
   border: 1px solid #D2DECF;
 }
 
-.status.error { 
-  background-color: #F9EEEE; /* Very light blush */
-  color: #9C5D5D; 
+.status.error {
+  background-color: #F9EEEE;
+  /* Very light blush */
+  color: #9C5D5D;
   border: 1px solid var(--accent-blush);
 }
 
-.hidden { display: none; }
+.hidden {
+  display: none;
+}
 
 .product-card button {
   padding: 8px 15px;
@@ -201,4 +223,29 @@ button:disabled {
 
 .product-card button:hover {
   background-color: #b3956e;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(250, 248, 245, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.auth-box {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  border: 1px solid var(--border-soft);
 }
