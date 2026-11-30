@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch: # Allows you to manually trigger the build from GitHub
+  workflow_dispatch:
 
 jobs:
   build-android:
@@ -34,11 +34,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-        with:
-          ndk-version: '27.0.12077973' 
-          cmdline-tools-version: 'latest'
+      - name: Install Android SDK Packages
+        run: |
+          # The ubuntu-latest runner has sdkmanager available. We use it to
+          # install the specific components needed by Tauri, avoiding the
+          # problematic 'tools' package.
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager --install "platform-tools" "platforms;android-35" "ndk;27.0.12077973" "build-tools;35.0.0"
 
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2.0.0" --locked
@@ -50,8 +52,13 @@ jobs:
         env:
           ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
         run: |
-          mkdir -p src-tauri/gen/android/keystore
-          echo "$ANDROID_KEY_BASE64" | base64 --decode > src-tauri/gen/android/keystore/release.keystore
+          if [ -n "$ANDROID_KEY_BASE64" ]; then
+            echo "Decoding keystore..."
+            mkdir -p src-tauri/gen/android/keystore
+            echo "$ANDROID_KEY_BASE64" | base64 --decode > src-tauri/gen/android/keystore/release.keystore
+          else
+            echo "No keystore secret found. APK will be unsigned."
+          fi
 
       - name: Create keystore.properties
         env:
@@ -59,17 +66,23 @@ jobs:
           TAURI_ANDROID_KEY_ALIAS: ${{ secrets.TAURI_ANDROID_KEY_ALIAS }}
           TAURI_ANDROID_KEY_PASSWORD: ${{ secrets.TAURI_ANDROID_KEY_PASSWORD }}
         run: |
-          cat > src-tauri/gen/android/keystore.properties << EOF
+          if [ -n "$TAURI_ANDROID_KEYSTORE_PASSWORD" ]; then
+            cat > src-tauri/gen/android/keystore.properties << EOF
           storeFile=keystore/release.keystore
           storePassword=$TAURI_ANDROID_KEYSTORE_PASSWORD
           keyAlias=$TAURI_ANDROID_KEY_ALIAS
           keyPassword=$TAURI_ANDROID_KEY_PASSWORD
           EOF
+          else
+            echo "Keystore properties not created. Building unsigned."
+          fi
 
       - name: Build Android APK
         env:
           CI: true 
         run: |
+          # IMPORTANT: Set NDK_HOME as required by Tauri for Android builds
+          export NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973
           cargo tauri android build --apk
 
       - name: Upload APK Artifact
